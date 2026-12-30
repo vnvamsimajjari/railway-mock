@@ -1,4 +1,4 @@
-name: RailMockMitra QA
+name: Railway Mock QA
 on:
   push:
     branches: [railmockmitra-qa, main]
