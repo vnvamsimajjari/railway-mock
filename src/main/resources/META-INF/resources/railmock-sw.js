@@ -1,6 +1,6 @@
 // Cache only this public, static information page. Do not cache the application,
 // Vaadin requests, exam pages, API responses, media, or personal data.
-const CACHE = 'railmock-offline-info-v1';
+const CACHE = 'railmock-offline-info-v2';
 const OFFLINE = '/railmock-offline.html';
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.add(OFFLINE)).then(() => self.skipWaiting()));
