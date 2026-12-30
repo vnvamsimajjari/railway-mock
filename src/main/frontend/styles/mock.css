@@ -62,3 +62,75 @@ vaadin-button[theme~="small"] { min-height: 36px; }
 .question-history{margin:0!important;width:100%;padding:7px 9px;background:white;border-bottom:1px solid #b7c8d6;box-sizing:border-box;font-size:12px;}.question-history-content{display:flex;flex-direction:column;gap:5px;color:#263f50;padding:2px 4px;}.question-history-content>span{font-weight:750;color:#155e91}.question-history-content p{font-size:11px;margin:0;line-height:1.35}.history-row{display:flex;flex-direction:column;background:#edf5fd;border-left:3px solid #4c83b1;padding:5px 6px;gap:2px;font-size:11px}.history-row span:first-child{font-weight:bold}.history-row span:last-child{color:#466077}@media(max-width:740px){.question-history{padding:3px 8px;font-size:11px;max-height:88px;overflow:auto;}.question-history-content p{font-size:10px;}.history-row{display:inline-flex;flex-direction:row;gap:8px;font-size:10px}.question-history-content{gap:2px}}
 
 .face-warning-strip{display:block;box-sizing:border-box;width:100%;padding:8px 12px;background:#ffe3dc;color:#922d15;border:1px solid #c3634d;font-weight:750;font-size:13px;text-align:center;flex:none}.face-warning-strip[hidden]{display:none}@media(max-width:740px){.face-warning-strip{padding:5px 8px;font-size:11px}}
+
+/* Personal tools are shown only outside a mock attempt. */
+.practice-local-panel {display:block;width:100%;max-width:100%;margin:0;overflow-wrap:anywhere;}
+.practice-local-panel h3:not(:first-child){margin-top:1.25rem;}
+.practice-tool-actions {display:flex;gap:.5rem;flex-wrap:wrap;margin:.65rem 0;}
+.practice-tool-button {font:inherit;font-weight:650;min-height:44px;cursor:pointer;padding:.5rem .85rem;color:var(--lumo-primary-text-color);background:var(--lumo-contrast-5pct,#f3f6f8);border:1px solid var(--lumo-contrast-30pct,#b7c7cd);border-radius:var(--lumo-border-radius-m,12px);}
+.practice-tool-button:disabled {opacity:.5;cursor:default;}
+.practice-tool-button:focus-visible {outline:3px solid var(--lumo-primary-color);outline-offset:2px;}
+.practice-local-panel audio {display:block;width:100%;max-width:400px;margin:.75rem 0 0;}
+.practice-local-panel [hidden]{display:none!important;}
+.practice-tool-status{font-size:.9rem;color:var(--lumo-secondary-text-color);}
+.practice-review-reminder{color:#825b10;background:#fff3cf;border:1px solid #ebcf84;padding:.65rem .8rem;border-radius:10px;}
+.timer-pill.pressure-timer,.pressure-timer{background:#9e242b!important;color:#fff!important;font-weight:800;}
+
+/* Dark appearance follows the browser-local preference, not the proctor camera. */
+:root.railmock-dark {
+  color-scheme:dark;
+  --lumo-primary-color:#4cb5cb;
+  --lumo-primary-text-color:#86d9e8;
+  --lumo-success-color:#5abd93;
+  --lumo-base-color:#17252d;
+  --lumo-body-text-color:#e4eef0;
+  --lumo-secondary-text-color:#acc2c9;
+  --lumo-header-text-color:#ecf6f8;
+  --lumo-error-text-color:#ff9ea9;
+}
+.railmock-dark body{background:#101a21;color:#e4eef0;}
+.railmock-dark .panel,.railmock-dark .question-card{background:#1c2b33;border-color:#3c535d;box-shadow:0 7px 25px #0004;}
+.railmock-dark .hero{background:linear-gradient(140deg,#193f41,#1b2b35 80%);border-color:#3e706e;}
+.railmock-dark .hero .eyebrow{color:#9de2d7;}
+.railmock-dark .hero h2,.railmock-dark .hero h3,.railmock-dark .panel h3{color:#e3f5f4;}
+.railmock-dark .muted,.railmock-dark .site-credit{color:#acc2c9;}
+.railmock-dark .error-text{color:#ff9eaf;}
+.railmock-dark .answer-options vaadin-radio-button{border-color:#405963;}
+.railmock-dark .answer-options vaadin-radio-button[checked]{background:#234943;border-color:#6fc6ab;}
+.railmock-dark .hint-box,.railmock-dark .break-card{background:#3e3623;border-color:#9c824d;color:#f0dbad;}
+.railmock-dark .break-card h2{color:#f0dbad;}
+.railmock-dark .practice-review-reminder{background:#3e3623;color:#ffe2a1;border-color:#9c824d;}
+.railmock-dark .exam-mode{background:#15212b;--lumo-primary-color:#4cb5cb;--lumo-primary-text-color:#9fe4f1;}
+.railmock-dark .exam-mode .masthead{background:#192b35;}
+.railmock-dark .exam-status{background:#22333f;border-color:#486170;}
+.railmock-dark .timer-pill{color:#edf8ff;}
+.railmock-dark .cbt-sections,.railmock-dark .palette-heading{background:#315e79;}
+.railmock-dark .cbt-sections vaadin-button,.railmock-dark .cbt-nav vaadin-button{background:#263946;color:#e1edf4;border-color:#567484;}
+.railmock-dark .cbt-sections vaadin-button[theme~="primary"],.railmock-dark .cbt-nav vaadin-button[theme~="primary"]{background:#246686;color:white;}
+.railmock-dark .cbt-workspace,.railmock-dark .cbt-question-pane{background:#18262e;border-color:#425864;}
+.railmock-dark .cbt-question-header,.railmock-dark .cbt-nav{background:#223540;border-color:#425864;}
+.railmock-dark .cbt-question-number,.railmock-dark .cbt-question-content h3,.railmock-dark .cbt-options vaadin-radio-button{color:#e9f2f5;}
+.railmock-dark .cbt-topic,.railmock-dark .cbt-hint{color:#96cce6;}
+.railmock-dark .cbt-options vaadin-radio-button[checked]{background:#254456;box-shadow:inset 0 0 0 1px #719ebb;}
+.railmock-dark .cbt-side,.railmock-dark .proctor-panel{background:#203744;color:#e1edf5;border-color:#456170;}
+.railmock-dark .question-history{background:#1b2a34;border-color:#49616e;}
+.railmock-dark .question-history-content,.railmock-dark .history-row span:last-child{color:#bdd2df;}
+.railmock-dark .question-history-content>span{color:#8fcaec;}
+.railmock-dark .history-row{background:#253a48;border-color:#78a9c9;}
+.railmock-dark .proctor-mic{color:#82ddb3;}
+.railmock-dark .cbt-grid vaadin-button.tile-current{outline-color:#d0eaff;}
+.railmock-dark .cbt-grid vaadin-button.tile-unseen{color:#dbe8ef;background:#3b515f;border-color:#698795;}
+
+@media(max-width:560px){
+  .practice-tool-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}
+  .practice-tool-button{width:100%;font-size:.85rem;white-space:normal;overflow-wrap:anywhere;}
+  .practice-local-panel audio{max-width:100%;}
+  .mock-body,.panel,.question-card,.masthead{min-width:0;}
+  .mock-shell:not(.exam-mode) vaadin-horizontal-layout{flex-wrap:wrap;}
+  .mock-shell:not(.exam-mode) vaadin-text-field,.mock-shell:not(.exam-mode) vaadin-text-area,.mock-shell:not(.exam-mode) vaadin-select{max-width:100%;min-width:0;}
+}
+@media(max-width:359px){
+  .practice-tool-actions{grid-template-columns:1fr;}
+  .cbt-grid{grid-template-columns:repeat(5,minmax(0,1fr));}
+  .cbt-nav{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
