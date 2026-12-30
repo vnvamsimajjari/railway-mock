@@ -1,4 +1,4 @@
-# RailMockMitra
+# Railway Mock
 Independent RRB NTPC Undergraduate CBT-1 practice app built by Vamsi Majjari using Java 21, Spring Boot 3.4.4, Vaadin 24.7.2 and Maven. This is not an official RRB exam or scorecard.
 
 ## Run locally

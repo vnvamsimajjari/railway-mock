@@ -1,4 +1,4 @@
-# RailMockMitra architecture
+# Railway Mock architecture
 Independent practice app; Java 21 + Spring Boot 3.4.4 + Vaadin Flow 24.7.2 + Maven + PDFBox.
 
 ## Reading order
