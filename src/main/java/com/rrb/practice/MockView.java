@@ -753,7 +753,7 @@ public class MockView extends VerticalLayout {
             hint.setText("Hide hint");
           }
         });
-    if (reg.paper() != 3 || "practice".equals(mode)) questionCard.add(hint, hintText);
+    if (reg.paper() != 3) questionCard.add(hint, hintText);
     left.add(questionCard);
     VerticalLayout right = new VerticalLayout();
     right.setPadding(false);
