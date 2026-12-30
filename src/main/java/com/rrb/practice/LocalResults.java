@@ -183,7 +183,7 @@ public class LocalResults {
         PDFont bold = new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD);
         PDFont normal = new PDType1Font(Standard14Fonts.FontName.HELVETICA);
         float y = 790;
-        y = line(cs, bold, 22, 50, y, "RRB NTPC UG | Score report");
+        y = line(cs, bold, 22, 50, y, "Railway Mock | RRB NTPC UG");
         y =
             line(
                 cs,

@@ -28,7 +28,7 @@ import java.util.*;
 @JsModule("./mock-browser.js")
 @JsModule("./practice-tools.js")
 @Route("")
-@PageTitle("RailMockMitra | Free RRB NTPC UG practice")
+@PageTitle("Railway Mock | Free RRB NTPC UG practice")
 public class MockView extends VerticalLayout {
   private List<Question> qs;
   private final QuestionBank bank;
@@ -89,7 +89,7 @@ public class MockView extends VerticalLayout {
     setMaxWidth("980px");
     addClassName("mock-shell");
     setAlignItems(Alignment.STRETCH);
-    title.setText("RailMockMitra");
+    title.setText("Railway Mock");
     title.addClassName("brand-title");
     Span subtitle = new Span("PRACTICE STUDIO");
     subtitle.addClassName("eyebrow");
@@ -110,7 +110,7 @@ public class MockView extends VerticalLayout {
     body.setWidthFull();
     body.addClassName("mock-body");
     add(body);
-    Span credit = new Span("Independent RRB NTPC UG practice · RailMockMitra");
+    Span credit = new Span("Independent RRB NTPC UG practice · Railway Mock");
     credit.addClassName("site-credit");
     add(credit);
     getElement().executeJs("window.RailMockTools.initialize()");
@@ -409,7 +409,7 @@ public class MockView extends VerticalLayout {
             "Your candidate name is used in this session and saved with your score report in this"
                 + " browser. A phone number is optional and is not used for generating papers or"
                 + " stored in score reports.")) rules.add(new ListItem(rule));
-    card.add(rules, new Paragraph("Regards, Team RailMockMitra"));
+    card.add(rules, new Paragraph("Regards, Team Railway Mock"));
     Checkbox agree = new Checkbox("I have read and accept the terms and conditions.");
     Button accept = new Button("OK, I agree →");
     accept.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_LARGE);
@@ -597,7 +597,7 @@ public class MockView extends VerticalLayout {
     a = null;
     reg = null;
     candidate.setVisible(false);
-    title.setText("RailMockMitra");
+    title.setText("Railway Mock");
     body.removeAll();
     VerticalLayout card =
         new VerticalLayout(
@@ -612,7 +612,7 @@ public class MockView extends VerticalLayout {
   private void begin(String name, int paper, List<Question> questions) {
     reg = Registration.create(name, paper, questions, mode);
     qs = reg.questions();
-    title.setText("RailMockMitra · " + reg.label());
+    title.setText("Railway Mock · " + reg.label());
     candidate.setText(reg.name());
     candidate.setVisible(true);
     currentReport = null;
@@ -1278,7 +1278,7 @@ public class MockView extends VerticalLayout {
                             a = null;
                             reg = null;
                             qs = bank.questions();
-                            title.setText("RailMockMitra");
+                            title.setText("Railway Mock");
                             home();
                           }));
               d.open();
