@@ -41,7 +41,7 @@ const added = [];
 const deleted = [];
 const caches = {
   open: async name => ({add: async url => added.push([name,url])}),
-  keys: async () => ['railmock-offline-info-v0', 'unrelated', 'railmock-offline-info-v1'],
+  keys: async () => ['railmock-offline-info-v1', 'unrelated', 'railmock-offline-info-v2'],
   delete: async key => deleted.push(key),
   match: async key => key
 };
@@ -57,10 +57,10 @@ vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../main/resources/ME
   let task;
   callbacks.install({waitUntil: result => {task = result;}});
   await task;
-  assert.deepEqual(added, [['railmock-offline-info-v1', '/railmock-offline.html']]);
+  assert.deepEqual(added, [['railmock-offline-info-v2', '/railmock-offline.html']]);
   callbacks.activate({waitUntil: result => {task = result;}});
   await task;
-  assert.deepEqual(deleted, ['railmock-offline-info-v0']);
+  assert.deepEqual(deleted, ['railmock-offline-info-v1']);
   function fetchResult(url, mode='navigate', method='GET') {
     let response;
     callbacks.fetch({request:{url, mode, method}, respondWith: promise => {response = promise;}});
