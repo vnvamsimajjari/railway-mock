@@ -1,0 +1,15 @@
+const f=require('../../main/resources/META-INF/resources/proctor/face-continuity.js');
+const assert=require('node:assert/strict');
+const d=(v)=>new Float32Array(128).fill(v), face=(v)=>({descriptor:d(v),detection:{score:.95,box:{width:100,height:100}}});
+const ref=[d(0),d(.002),d(.003)];
+assert(f.consistent(ref));assert(!f.consistent([d(0),d(0),d(.2)]));
+assert.equal(f.classify(ref,[face(.01)]),'match');
+assert.equal(f.classify(ref,[face(.2)]),'mismatch');
+assert.equal(f.classify(ref,[]),'absent');assert.equal(f.classify(ref,[face(0),face(.2)]),'multiple');
+assert.equal(f.classify(ref,[face(.057)]),'unclear');
+assert.equal(f.classify(ref,[{...face(.2),detection:{score:.2,box:{width:20,height:20}}}]),'unclear');
+assert.equal(f.classify(null,[face(0)]),'unavailable');
+const timer=f.countdown();assert.equal(timer.observe('mismatch',1000).remaining,60);assert(!timer.observe('mismatch',60999).expired);assert(timer.observe('mismatch',61000).expired);
+timer.observe('match',61001);assert.equal(timer.observe('mismatch',63000).remaining,60);
+timer.observe('break',70000);assert.equal(timer.observe('mismatch',72000).remaining,60);
+console.log('PASS: reference consistency, match, mismatch, absent, multiple, ambiguity, low quality, reset, break, deadline');
