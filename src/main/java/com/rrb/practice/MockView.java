@@ -1,6 +1,7 @@
 package com.rrb.practice;
 
 import com.vaadin.flow.component.ClientCallable;
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -83,7 +84,7 @@ public class MockView extends VerticalLayout {
     setWidthFull();
     setPadding(true);
     setSpacing(true);
-    setMaxWidth("980px");
+    setMaxWidth("none");
     addClassName("mock-shell");
     setAlignItems(Alignment.STRETCH);
     title.setText("Railway Mock");
@@ -138,7 +139,7 @@ public class MockView extends VerticalLayout {
     hero.setWidthFull();
     body.add(hero);
     VerticalLayout card = new VerticalLayout();
-    card.addClassName("panel");
+    card.addClassNames("panel", "registration-panel");
     card.setWidthFull();
     TextField name = new TextField("Candidate name");
     name.setMaxLength(80);
@@ -279,10 +280,20 @@ public class MockView extends VerticalLayout {
           String person = anonymous.getValue() ? "Anonymous" : name.getValue().strip();
           consentPage(person, level);
         });
+    Div identity = new Div(name, anonymous);
+    identity.addClassName("registration-identity");
+    Div actions =
+        new Div(
+            new Button("My Progress", e -> progressDashboard()),
+            new Button("View saved score reports", e -> history()),
+            new Button("Reset question history", e -> resetQuestionHistory()));
+    actions.addClassName("registration-actions");
+    for (Component component : List.of(recommended, availability, status, start)) {
+      component.getElement().getClassList().add("registration-wide");
+    }
     card.add(
         new H3("Registration"),
-        name,
-        anonymous,
+        identity,
         mobile,
         practiceMode,
         source,
@@ -293,9 +304,7 @@ public class MockView extends VerticalLayout {
         availability,
         status,
         start,
-        new Button("My Progress", e -> progressDashboard()),
-        new Button("View saved score reports", e -> history()),
-        new Button("Reset question history", e -> resetQuestionHistory()));
+        actions);
     body.add(card);
     mountTools();
   }
@@ -580,7 +589,7 @@ public class MockView extends VerticalLayout {
 
   private void leaveExamLayout() {
     removeClassName("exam-mode");
-    setMaxWidth("980px");
+    setMaxWidth("none");
     body.removeClassName("exam-body");
     body.setSpacing(true);
   }
