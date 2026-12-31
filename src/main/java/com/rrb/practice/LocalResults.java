@@ -175,6 +175,14 @@ public class LocalResults {
   }
 
   public byte[] pdf(Report r) {
+    return pdf(r, List.of(), List.of());
+  }
+
+  /** Creates the normal score report followed by the current mock's complete answer key. */
+  public byte[] pdf(Report r, List<Question> questions, List<Integer> selected) {
+    if (questions.size() != selected.size()) {
+      throw new IllegalArgumentException("Question and answer counts must match.");
+    }
     try (PDDocument doc = new PDDocument();
         ByteArrayOutputStream out = new ByteArrayOutputStream()) {
       PDPage page = new PDPage(PDRectangle.A4);
@@ -241,11 +249,144 @@ public class LocalResults {
         y = line(cs, bold, 13, 50, y - 12, "Feedback");
         wrap(cs, normal, y, safe(r.feedback()));
       }
+      if (!questions.isEmpty()) appendAnswerKey(doc, questions, selected);
       doc.save(out);
       return out.toByteArray();
     } catch (Exception e) {
       throw new IllegalStateException("Could not create score PDF.", e);
     }
+  }
+
+  private static void appendAnswerKey(
+      PDDocument doc, List<Question> questions, List<Integer> selected) throws Exception {
+    try (AnswerPages pdf = new AnswerPages(doc)) {
+      pdf.write(pdf.bold, 19, "Answer key & explanations");
+      pdf.write(pdf.normal, 10, "All questions in the order presented in this mock.");
+      pdf.space(12);
+      for (int i = 0; i < questions.size(); i++) {
+        Question q = questions.get(i);
+        Integer picked = selected.get(i);
+        pdf.ensure(120);
+        pdf.write(
+            pdf.bold, 13, "Q" + (i + 1) + " | " + safe(q.section()) + " | " + safe(q.topic()));
+        pdf.write(pdf.normal, 11, q.q());
+        for (int j = 0; j < q.options().size(); j++) {
+          pdf.write(pdf.normal, 10, (char) ('A' + j) + ". " + q.options().get(j));
+        }
+        pdf.write(
+            pdf.bold,
+            10,
+            "Correct answer: " + (char) ('A' + q.answer()) + ". " + q.options().get(q.answer()));
+        String yourAnswer =
+            picked == null
+                ? "Not answered"
+                : (char) ('A' + picked) + ". " + q.options().get(picked);
+        pdf.write(pdf.normal, 10, "Your answer: " + yourAnswer);
+        String explanation = q.explanation();
+        pdf.write(
+            pdf.normal,
+            10,
+            "Explanation: "
+                + (explanation == null || explanation.isBlank()
+                    ? "No worked explanation is available for this question."
+                    : explanation));
+        if (!q.history().isEmpty()) {
+          Question.Occurrence occurrence = q.history().getFirst();
+          pdf.write(
+              pdf.normal,
+              9,
+              "Archive source: "
+                  + occurrence.date()
+                  + " | Shift "
+                  + occurrence.shift()
+                  + " | Original Q"
+                  + occurrence.questionNumber());
+        }
+        pdf.space(13);
+      }
+    }
+  }
+
+  private static final class AnswerPages implements AutoCloseable {
+    private final PDDocument doc;
+    private final PDFont bold = new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD);
+    private final PDFont normal = new PDType1Font(Standard14Fonts.FontName.HELVETICA);
+    private PDPageContentStream cs;
+    private float y;
+    private int pageNumber;
+
+    AnswerPages(PDDocument doc) throws Exception {
+      this.doc = doc;
+      nextPage();
+    }
+
+    private void nextPage() throws Exception {
+      if (cs != null) cs.close();
+      PDPage page = new PDPage(PDRectangle.A4);
+      doc.addPage(page);
+      cs = new PDPageContentStream(doc, page);
+      y = 796;
+      y = line(cs, bold, 10, 48, y, "Railway Mock  |  Answer review  |  " + (++pageNumber));
+      y -= 8;
+    }
+
+    private void ensure(float height) throws Exception {
+      if (y - height < 48) nextPage();
+    }
+
+    private void write(PDFont font, int size, String text) throws Exception {
+      String remaining = printable(text);
+      if (remaining.isBlank()) remaining = "-";
+      while (!remaining.isEmpty()) {
+        ensure(size + 8);
+        int width = remaining.length();
+        while (width > 1 && font.getStringWidth(remaining.substring(0, width)) * size / 1000f > 499)
+          width--;
+        if (width < remaining.length()) {
+          int space = remaining.lastIndexOf(' ', width - 1);
+          if (space > 0) width = space;
+        }
+        y = line(cs, font, size, 48, y, remaining.substring(0, width).strip());
+        remaining = remaining.substring(width).strip();
+      }
+    }
+
+    private void space(float amount) {
+      y -= amount;
+    }
+
+    @Override
+    public void close() throws Exception {
+      if (cs != null) cs.close();
+    }
+  }
+
+  private static String printable(String value) {
+    if (value == null) return "";
+    return safe(
+        value
+            .replace("₹", "Rs. ")
+            .replace("×", " x ")
+            .replace("÷", " / ")
+            .replace("−", "-")
+            .replace("–", "-")
+            .replace("—", "-")
+            .replace("π", "pi")
+            .replace("√", "sqrt")
+            .replace("²", "^2")
+            .replace("³", "^3")
+            .replace("°", " degrees")
+            .replace("≤", "<=")
+            .replace("≥", ">=")
+            .replace("≠", "!=")
+            .replace("½", "1/2")
+            .replace("⅓", "1/3")
+            .replace("¼", "1/4")
+            .replace("“", "\"")
+            .replace("”", "\"")
+            .replace("’", "'")
+            .replace("‘", "'")
+            .replaceAll("\\s+", " "));
   }
 
   private static String safe(String s) {
