@@ -160,3 +160,32 @@ vaadin-button[theme~="small"] { min-height: 36px; }
 .railmock-dark .result-pdf{color:#c4fbe6;background:#24483d;border-color:#629586}
 @media(max-width:560px){.result-dashboard{gap:14px}.result-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.result-actions vaadin-button{width:100%;font-size:.82rem}.result-score-card{min-height:140px}.result-pdf{padding:12px;font-size:.9rem}.new-mock-button{font-size:.85rem;padding-inline:12px}}
 @media(max-width:359px){.result-heading-row{align-items:stretch}.new-mock-button{width:100%}.result-actions{grid-template-columns:1fr}}
+
+/* All non-exam screens use the available viewport; the CBT viewport rules stay intact. */
+.mock-shell:not(.exam-mode) {
+  width: 100%;
+  max-width: none !important;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: clamp(12px, 1.6vw, 26px);
+}
+.mock-shell:not(.exam-mode) .mock-body { width: 100%; min-width: 0; }
+.registration-panel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px 24px;
+}
+.registration-panel > * { min-width: 0; max-width: 100%; }
+.registration-panel > h3,
+.registration-panel > .registration-wide,
+.registration-panel > .registration-actions { grid-column: 1 / -1; }
+.registration-identity { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.registration-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.registration-actions vaadin-button { margin: 0; white-space: normal; }
+.registration-panel > .error-text:empty,
+.registration-panel > .muted:empty { display: none; }
+@media (max-width: 760px) {
+  .registration-panel { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .registration-actions vaadin-button { flex: 1 1 100%; }
+}
