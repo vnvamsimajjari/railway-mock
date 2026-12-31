@@ -1,13 +1,13 @@
 package com.rrb.practice;
 
 import com.vaadin.flow.component.ClientCallable;
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.dependency.CssImport;
 import com.vaadin.flow.component.dependency.JsModule;
-import com.vaadin.flow.component.details.Details;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.*;
 import com.vaadin.flow.component.orderedlayout.*;
@@ -75,8 +75,6 @@ public class MockView extends VerticalLayout {
     tools.getElement().executeJs("window.RailMockTools.mount(this)");
   }
 
-  private String reviewFilter = "Wrong and skipped", reviewSection = "All sections";
-
   public MockView(QuestionBank bank, GeneratedQuestionService generator, LocalResults results) {
     this.bank = bank;
     this.generator = generator;
@@ -86,7 +84,7 @@ public class MockView extends VerticalLayout {
     setWidthFull();
     setPadding(true);
     setSpacing(true);
-    setMaxWidth("980px");
+    setMaxWidth("none");
     addClassName("mock-shell");
     setAlignItems(Alignment.STRETCH);
     title.setText("Railway Mock");
@@ -141,7 +139,7 @@ public class MockView extends VerticalLayout {
     hero.setWidthFull();
     body.add(hero);
     VerticalLayout card = new VerticalLayout();
-    card.addClassName("panel");
+    card.addClassNames("panel", "registration-panel");
     card.setWidthFull();
     TextField name = new TextField("Candidate name");
     name.setMaxLength(80);
@@ -282,10 +280,20 @@ public class MockView extends VerticalLayout {
           String person = anonymous.getValue() ? "Anonymous" : name.getValue().strip();
           consentPage(person, level);
         });
+    Div identity = new Div(name, anonymous);
+    identity.addClassName("registration-identity");
+    Div actions =
+        new Div(
+            new Button("My Progress", e -> progressDashboard()),
+            new Button("View saved score reports", e -> history()),
+            new Button("Reset question history", e -> resetQuestionHistory()));
+    actions.addClassName("registration-actions");
+    for (Component component : List.of(recommended, availability, status, start)) {
+      component.getElement().getClassList().add("registration-wide");
+    }
     card.add(
         new H3("Registration"),
-        name,
-        anonymous,
+        identity,
         mobile,
         practiceMode,
         source,
@@ -296,9 +304,7 @@ public class MockView extends VerticalLayout {
         availability,
         status,
         start,
-        new Button("My Progress", e -> progressDashboard()),
-        new Button("View saved score reports", e -> history()),
-        new Button("Reset question history", e -> resetQuestionHistory()));
+        actions);
     body.add(card);
     mountTools();
   }
@@ -583,7 +589,7 @@ public class MockView extends VerticalLayout {
 
   private void leaveExamLayout() {
     removeClassName("exam-mode");
-    setMaxWidth("980px");
+    setMaxWidth("none");
     body.removeClassName("exam-body");
     body.setSpacing(true);
   }
@@ -1121,156 +1127,42 @@ public class MockView extends VerticalLayout {
         clear);
   }
 
+  private Anchor downloadDetailed(LocalResults.Report report) {
+    List<Question> questions = List.copyOf(qs);
+    List<Integer> selected = new ArrayList<>();
+    for (int i = 0; i < questions.size(); i++) selected.add(a.answer(i));
+    StreamResource resource =
+        new StreamResource(
+            "Railway-Mock-" + report.id() + "-Answers.pdf",
+            () -> new ByteArrayInputStream(results.pdf(report, questions, selected)));
+    resource.setContentType("application/pdf");
+    Anchor anchor = new Anchor(resource, "Download score, answer key & explanations PDF");
+    anchor.getElement().setAttribute("download", true);
+    anchor.addClassName("result-pdf");
+    return anchor;
+  }
+
   private void review() {
     leaveExamLayout();
     body.removeAll();
     Attempt.Result r = a.result(qs, null);
-    body.add(new H2(reg.name() + " • " + reg.label()));
-    body.add(new Span("Test ID: " + reg.id()));
-    H2 score = new H2(String.format(Locale.ROOT, "Score %.2f / %d", r.score(), a.count()));
-    score.getStyle().set("color", "#16697a");
-    body.add(score);
-    body.add(new Paragraph("Attempted: " + a.answered() + " · Not attempted: " + r.skipped()));
-    Details numbers =
-        new Details(
-            "Question numbers",
-            new VerticalLayout(
-                new Paragraph("Attempted: " + LocalResults.numbers(a, true)),
-                new Paragraph("Not attempted: " + LocalResults.numbers(a, false))));
-    body.add(numbers);
     if (currentReport == null) currentReport = results.report(reg, a, "", mode);
-    Span saved = new Span(logStatus);
-    body.add(saved);
-    if (logStatus.isBlank()) saveReport(currentReport, saved);
-    TextArea feedback = new TextArea("Feedback (optional)");
-    feedback.setWidthFull();
-    feedback.setMaxLength(500);
-    feedback.setValue(currentReport.feedback());
-    VerticalLayout reportActions = new VerticalLayout(download(currentReport));
-    reportActions.setPadding(false);
-    Button sendFeedback =
-        new Button(
-            "Save feedback",
-            e -> {
-              var old = currentReport;
-              currentReport = old.withFeedback(feedback.getValue());
-              saveReport(currentReport, saved);
-              reportActions.removeAll();
-              reportActions.add(download(currentReport));
-            });
-    sendFeedback.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-    body.add(
-        feedback,
-        sendFeedback,
-        reportActions,
-        new Button("View saved reports", e -> history()),
-        new Button("My Progress", e -> progressDashboard()));
-    body.add(
-        new Paragraph(
-            "Correct: " + r.correct() + " · Wrong: " + r.wrong() + " · Skipped: " + r.skipped()));
-    body.add(
-        new Paragraph(
-            String.format(
-                Locale.ROOT, "Accuracy %.1f%% · Hints used %d", r.accuracy(), a.hintsUsed())));
-    for (String section : List.of("Mathematics", "Reasoning", "General Awareness")) {
-      Attempt.Result s = a.result(qs, section);
-      body.add(
-          new Span(
-              String.format(
-                  Locale.ROOT,
-                  "%s: %.2f marks · %d correct · %d wrong · %d skipped",
-                  section,
-                  s.score(),
-                  s.correct(),
-                  s.wrong(),
-                  s.skipped())));
-    }
-    HorizontalLayout filters = new HorizontalLayout();
-    filters.getStyle().set("flex-wrap", "wrap");
-    Select<String> f = new Select<>();
-    f.setLabel("Review");
-    f.setItems("Wrong and skipped", "Wrong only", "Skipped only", "Correct only", "All questions");
-    f.setValue(reviewFilter);
-    f.addValueChangeListener(
-        e -> {
-          reviewFilter = e.getValue();
-          review();
-        });
-    Select<String> s = new Select<>();
-    s.setLabel("Section");
-    s.setItems("All sections", "Mathematics", "Reasoning", "General Awareness");
-    s.setValue(reviewSection);
-    s.addValueChangeListener(
-        e -> {
-          reviewSection = e.getValue();
-          review();
-        });
-    filters.add(f, s);
-    body.add(filters);
-    int shown = 0;
-    for (int i = 0; i < qs.size(); i++) {
-      Question q = qs.get(i);
-      Integer selected = a.answer(i);
-      boolean wrong = selected != null && selected != q.answer(),
-          skipped = selected == null,
-          correct = !wrong && !skipped;
-      if (!reviewSection.equals("All sections") && !q.section().equals(reviewSection)) continue;
-      if (!(switch (reviewFilter) {
-        case "Wrong and skipped" -> wrong || skipped;
-        case "Wrong only" -> wrong;
-        case "Skipped only" -> skipped;
-        case "Correct only" -> correct;
-        default -> true;
-      })) continue;
-      shown++;
-      VerticalLayout card = new VerticalLayout();
-      card.setWidthFull();
-      card.setSpacing(false);
-      card.getStyle().set("border", "1px solid var(--lumo-contrast-20pct)");
-      card.getStyle().set("border-radius", "var(--lumo-border-radius-l)");
-      Span label =
-          new Span(
-              "Q"
-                  + q.id()
-                  + " · "
-                  + (wrong ? "Incorrect" : skipped ? "Skipped" : "Correct")
-                  + " · "
-                  + q.topic());
-      label.getStyle().set("font-weight", "bold");
-      card.add(label, new H4(q.q()));
-      card.add(
-          new Paragraph(
-              "Your answer: " + (selected == null ? "Not answered" : q.options().get(selected))),
-          new Paragraph("Correct answer: " + q.options().get(q.answer())));
-      String exp = q.explanation();
-      int url = exp.indexOf(" https://");
-      card.add(
-          new Paragraph(
-              "Solution: "
-                  + (url < 0 ? exp : exp.substring(0, url).replaceFirst("Source:$", "").strip())));
-      if (!q.history().isEmpty()) card.add(ExamComponents.historyPanel(q));
-      if (url >= 0) {
-        Anchor source = new Anchor(exp.substring(url + 1).strip(), "Official source");
-        source.setTarget("_blank");
-        card.add(source);
-      }
-      if (wrong || skipped)
-        card.add(new Button("Mistake Replay: similar questions", e -> mistakeReplay(q)));
-      body.add(card);
-    }
-    if (shown == 0) body.add(new Paragraph("No questions match this filter."));
+
     Button restart =
         new Button(
-            "Start new attempt",
+            "New Mock",
             e -> {
               Dialog d = new Dialog();
-              d.setHeaderTitle("Reset this attempt?");
-              d.add(new Paragraph("Your current review will be replaced."));
+              d.setHeaderTitle("Start a new mock?");
+              d.add(
+                  new Paragraph(
+                      "Download the answer PDF first if you want to keep this paper. Your saved"
+                          + " score will remain in this browser."));
               d.getFooter()
                   .add(
                       new Button("Cancel", x -> d.close()),
                       new Button(
-                          "Reset",
+                          "Start",
                           x -> {
                             d.close();
                             VaadinSession.getCurrent().setAttribute(Attempt.class, null);
@@ -1283,8 +1175,97 @@ public class MockView extends VerticalLayout {
                           }));
               d.open();
             });
-    body.add(restart);
-    mountTools();
+    restart.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+    restart.addClassName("new-mock-button");
+
+    Span kicker = new Span("PERFORMANCE REPORT");
+    kicker.addClassName("result-kicker");
+    H2 heading = new H2("Mock completed");
+    heading.addClassName("result-heading");
+    Div titleBlock = new Div(kicker, heading);
+    Div header = new Div(titleBlock, restart);
+    header.addClassName("result-heading-row");
+
+    Span scoreLabel = new Span("YOUR SCORE");
+    scoreLabel.addClassName("result-score-label");
+    Span scoreValue = new Span(String.format(Locale.ROOT, "%.2f / %d", r.score(), a.count()));
+    scoreValue.addClassName("result-score-value");
+    Div scoreCard = new Div(scoreLabel, scoreValue);
+    scoreCard.addClassName("result-score-card");
+
+    Div reportActions = new Div(downloadDetailed(currentReport));
+    reportActions.addClassName("result-download");
+    Span saved = new Span(logStatus);
+    saved.addClassName("result-save-status");
+    Div secondary =
+        new Div(
+            new Button("View saved reports", e -> history()),
+            new Button("My Progress", e -> progressDashboard()),
+            new Button(
+                "Feedback",
+                e -> {
+                  Dialog feedbackDialog = new Dialog();
+                  feedbackDialog.setHeaderTitle("Optional feedback");
+                  TextArea feedback = new TextArea("Feedback");
+                  feedback.setWidthFull();
+                  feedback.setMaxLength(500);
+                  feedback.setValue(currentReport.feedback());
+                  feedbackDialog.add(feedback);
+                  feedbackDialog
+                      .getFooter()
+                      .add(
+                          new Button("Cancel", x -> feedbackDialog.close()),
+                          new Button(
+                              "Save",
+                              x -> {
+                                currentReport = currentReport.withFeedback(feedback.getValue());
+                                saveReport(currentReport, saved);
+                                reportActions.removeAll();
+                                reportActions.add(downloadDetailed(currentReport));
+                                feedbackDialog.close();
+                              }));
+                  feedbackDialog.open();
+                }));
+    secondary.addClassName("result-actions");
+    if (r.wrong() + r.skipped() > 0) {
+      secondary.add(new Button("Mistake Replay", e -> chooseMistake()));
+    }
+    Div dashboard = new Div(header, scoreCard, reportActions, secondary, saved);
+    dashboard.addClassName("result-dashboard");
+    body.add(dashboard);
+    if (logStatus.isBlank()) saveReport(currentReport, saved);
+  }
+
+  private void chooseMistake() {
+    Dialog dialog = new Dialog();
+    dialog.setHeaderTitle("Practise a similar question");
+    Select<String> choice = new Select<>();
+    choice.setLabel("Choose a question number and topic");
+    Map<String, Question> available = new LinkedHashMap<>();
+    for (int i = 0; i < qs.size(); i++) {
+      Question q = qs.get(i);
+      Integer selected = a.answer(i);
+      if (selected == null || selected != q.answer()) {
+        available.put("Q" + (i + 1) + " · " + q.topic(), q);
+      }
+    }
+    choice.setItems(available.keySet());
+    choice.setWidthFull();
+    Button open =
+        new Button(
+            "Practise",
+            e -> {
+              Question question = available.get(choice.getValue());
+              if (question != null) {
+                dialog.close();
+                mistakeReplay(question);
+              }
+            });
+    open.setEnabled(false);
+    choice.addValueChangeListener(e -> open.setEnabled(e.getValue() != null));
+    dialog.add(choice);
+    dialog.getFooter().add(new Button("Cancel", e -> dialog.close()), open);
+    dialog.open();
   }
 
   private void progressDashboard() {
