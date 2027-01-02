@@ -266,30 +266,49 @@ public class LocalResults {
       for (int i = 0; i < questions.size(); i++) {
         Question q = questions.get(i);
         Integer picked = selected.get(i);
-        pdf.ensure(120);
+        pdf.ensure(160);
         pdf.write(
             pdf.bold, 13, "Q" + (i + 1) + " | " + safe(q.section()) + " | " + safe(q.topic()));
         pdf.write(pdf.normal, 11, q.q());
         for (int j = 0; j < q.options().size(); j++) {
           pdf.write(pdf.normal, 10, (char) ('A' + j) + ". " + q.options().get(j));
         }
-        pdf.write(
-            pdf.bold,
-            10,
-            "Correct answer: " + (char) ('A' + q.answer()) + ". " + q.options().get(q.answer()));
+        String explanation = q.explanation();
+        boolean reviewNeeded = !q.history().isEmpty() && explanation != null
+            && (explanation.contains("inconsistent") || explanation.contains("incomplete")
+                || explanation.contains("corrupted") || explanation.contains("underdetermined")
+                || explanation.contains("Caution:") || explanation.contains("key differ")
+                || explanation.contains("does not identify the denominator")
+                || explanation.contains("not -") || explanation.contains("unlisted box"));
+        pdf.write(pdf.bold, 10,
+            (reviewNeeded ? "Archived key (review needed): " : "Correct answer: ")
+                + (char) ('A' + q.answer()) + ". " + q.options().get(q.answer()));
         String yourAnswer =
             picked == null
                 ? "Not answered"
                 : (char) ('A' + picked) + ". " + q.options().get(picked);
         pdf.write(pdf.normal, 10, "Your answer: " + yourAnswer);
-        String explanation = q.explanation();
-        pdf.write(
-            pdf.normal,
-            10,
-            "Explanation: "
-                + (explanation == null || explanation.isBlank()
-                    ? "No worked explanation is available for this question."
-                    : explanation));
+        pdf.space(5);
+        pdf.write(pdf.bold, 11, "Worked solution");
+        if (explanation != null && explanation.startsWith("Question meaning:")) {
+          for (String part : explanation.split("\\R")) {
+            pdf.write(pdf.normal, 11, part);
+            pdf.space(3);
+          }
+        } else if (!q.history().isEmpty()) {
+          // Topic-level hints in the response sheets are not worked solutions. Do not
+          // present generic or potentially unrelated formulas as a verified calculation.
+          pdf.write(pdf.normal, 11,
+              "Detailed working for this archived question has not yet been reviewed. "
+                  + "The archived answer key is shown above; verify against the original paper.");
+        } else {
+          pdf.write(pdf.bold, 10, "Formula / method:");
+          pdf.write(pdf.normal, 11, q.hint() == null ? "Use the given facts." : q.hint());
+          pdf.write(pdf.bold, 10, "Calculation / explanation:");
+          pdf.write(pdf.normal, 11, explanation == null || explanation.isBlank()
+              ? "No worked explanation is available." : explanation);
+        }
+        pdf.write(pdf.bold, 10, (reviewNeeded ? "Archived answer (unverified): " : "Final answer: ") + q.options().get(q.answer()));
         if (!q.history().isEmpty()) {
           Question.Occurrence occurrence = q.history().getFirst();
           pdf.write(
